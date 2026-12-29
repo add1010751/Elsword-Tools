@@ -15,7 +15,6 @@
 <script>
 const TOOLS = ['ice-simulator', 'undead-dragon', 'Nebulon-Suit-Armor', 'Elsword_Strengthen', 'Artifact-Equipment-Effect-Transmute'];
 const frames = {};
-const settings = () => { try { return localStorage.getItem('theme') + '|' + localStorage.getItem('muted'); } catch (e) { return ''; } };
 let current;
 
 function sync(f) {
@@ -28,17 +27,11 @@ function sync(f) {
 function show(tool) {
   const name = TOOLS.includes(tool) ? tool : TOOLS[0];
   try { sessionStorage.setItem('tool', name); } catch (e) {}
-  const now = settings();
-  // 離開前記下目前頁面的設定
-  if (frames[current]) frames[current].dataset.settings = now;
   current = name;
   let f = frames[name];
-  // 主題或靜音改過就重新載入，否則保留原本的操作狀態
-  if (f && f.dataset.settings !== now) { f.remove(); f = null; }
   if (!f) {
     f = frames[name] = document.createElement('iframe');
     f.allow = 'autoplay; clipboard-write; fullscreen';
-    f.dataset.settings = now;
     f.onload = () => sync(f);
     f.src = 'tools/' + name + '/index.html';
     document.body.appendChild(f);
