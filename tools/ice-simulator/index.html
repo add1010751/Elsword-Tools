@@ -672,12 +672,13 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
 .top-nav-links a.nav-link-card[aria-current="page"], .top-nav-links a.nav-link-card[aria-current="page"]:hover {
   border: 1px solid #f5b301; background: rgba(245,179,1,.2); box-shadow: 0 0 10px rgba(245,179,1,.7); transform: none; opacity: 1; cursor: default; pointer-events: none; }
 </style>
+<link rel="stylesheet" href="../../shared/nav.css">
 </head>
 <body>
 
 <div class="top-nav" id="top-nav">
     <div class="top-nav-inner">
-        <button type="button" class="corner-btn" id="theme-toggle"></button>
+        <a class="home-btn" href="../home/index.html" data-tool="home" title="首頁與更新日誌" aria-label="首頁與更新日誌"><img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9D%E7%A6%8F%E7%9A%84%E5%BE%A9%E5%8E%9F%E5%8D%B7%E8%BB%B8.png" alt=""></a>
         <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="top-nav-links" aria-label="展開連結選單">▾</button>
         <nav class="top-nav-links" id="top-nav-links" aria-label="其他模擬器與機率來源">
             <a class="nav-link-card" href="https://m.elsword.nexon.com/news/probability" target="_blank" rel="noopener noreferrer">
@@ -706,6 +707,7 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
             </a>
         </nav>
         <button type="button" class="corner-btn is-right" id="mute-toggle"></button>
+        <button type="button" class="corner-btn" id="theme-toggle"></button>
     </div>
 </div>
 
