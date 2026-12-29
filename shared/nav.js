@@ -9,3 +9,16 @@ document.addEventListener('click', e => {
     location.href = '../../index.html';
   }
 });
+
+// 深淺色與音效：任一工具切換後，其他工具立即同步
+window.addEventListener('storage', e => {
+  const root = document.documentElement;
+  if (e.key === 'theme') {
+    const light = root.dataset.theme === 'light' || root.classList.contains('light');
+    if (light !== (e.newValue === 'light')) document.querySelector('#theme-toggle, #theme').click();
+  }
+  if (e.key === 'muted') {
+    const btn = document.querySelector('#mute-toggle, #mute');
+    if ((btn.getAttribute('aria-pressed') === 'true') !== (e.newValue === '1')) btn.click();
+  }
+});
