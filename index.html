@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>艾爾之光工具箱</title>
+<link rel="icon" id="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #15151b; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  iframe[hidden] { display: none; }
+</style>
+</head>
+<body>
+<script>
+const TOOLS = ['ice-simulator', 'undead-dragon', 'Nebulon-Suit-Armor', 'Elsword_Strengthen', 'Artifact-Equipment-Effect-Transmute'];
+const frames = {};
+const settings = () => { try { return localStorage.getItem('theme') + '|' + localStorage.getItem('muted'); } catch (e) { return ''; } };
+let current;
+
+function sync(f) {
+  if (f !== frames[current] || !f.contentDocument) return;
+  document.title = f.contentDocument.title || document.title;
+  const link = f.contentDocument.querySelector('link[rel~="icon"]');
+  if (link) document.getElementById('icon').href = link.href;
+}
+
+function show() {
+  const hash = location.hash.slice(1);
+  const name = TOOLS.includes(hash) ? hash : TOOLS[0];
+  const now = settings();
+  // 離開前記下目前頁面的設定
+  if (frames[current]) frames[current].dataset.settings = now;
+  current = name;
+  let f = frames[name];
+  // 主題或靜音改過就重新載入，否則保留原本的操作狀態
+  if (f && f.dataset.settings !== now) { f.remove(); f = null; }
+  if (!f) {
+    f = frames[name] = document.createElement('iframe');
+    f.allow = 'autoplay; clipboard-write; fullscreen';
+    f.dataset.settings = now;
+    f.onload = () => sync(f);
+    f.src = 'tools/' + name + '/index.html';
+    document.body.appendChild(f);
+  }
+  for (const k in frames) frames[k].hidden = k !== name;
+  sync(f);
+}
+
+addEventListener('message', e => {
+  if (e.origin === location.origin && TOOLS.includes(e.data?.tool)) location.hash = e.data.tool;
+});
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
