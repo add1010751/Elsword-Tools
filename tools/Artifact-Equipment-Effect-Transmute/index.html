@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>迷鏡山谷聖獸裝備 - 效果變換模擬器</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/webp"
+      href="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Artifact-Equipment-Effect-Transmute/images/%E8%AE%8A%E6%8F%9B%E7%9F%B3.png">
+<script>
+try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+</script>
+<style>
+    :root {
+        --bg-color: #121218;
+        --panel-bg: #1e1e26;
+        --slot-bg: #2a2a35;
+        --border-color: #333340;
+        --primary-color: #00e5ff;
+        --accent-color: #ffd700;
+        --text-main: #e0e0e0;
+        --text-sub: #a0a0b0;
+        --max-stat-color: #d3ab82; 
+        --min-stat-color: #757575;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        font-family: "Noto Sans TC", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0 20px 28px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 24px;
+    }
+
+    /* 最上方滿版橫行（不置頂） */
+    .top-nav {
+        align-self: stretch;
+        margin: 0 -20px;
+        background: var(--panel-bg);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-nav-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 3px 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mobile-nav-toggle {
+        display: none;
+        width: 100%;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: var(--slot-bg);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        font-size: 1rem;
+        line-height: 1.2;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .top-nav-links {
+        display: flex;
+        align-items: center;
+        justify-content: safe center;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 5px;
+        scrollbar-width: thin;
+        width: 100%;
+    }
+
+    .nav-link-card {
+        flex: 1 0 auto;
+        max-width: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 8px 14px;
+        background: var(--slot-bg);
+        border: 1px solid transparent;
+        border-radius: 8px;
+        color: var(--text-main);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+    }
+
+    .nav-link-card:hover {
+        border-color: var(--primary-color);
+        background: rgba(0, 229, 255, 0.08);
+        transform: translateY(-1px);
+    }
+
+    .nav-link-card img,
+    .nav-link-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        object-fit: cover;
+        background: #000;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        flex-shrink: 0;
+    }
+
+    .nav-link-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+    }
+
+    /* 容器佈局 */
+    .container {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 20px;
+        width: 100%;
+        max-width: 900px;
+        margin: 0;
+    }
+
+    /* 左側：裝備面板 */
+    .weapon-panel {
+        background: var(--panel-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .item-image {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+        border: 2px solid var(--primary-color);
+        background: #000;
+        object-fit: cover;
+        box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+    }
+
+    .item-info h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: var(--max-stat-color);
+        text-shadow: 0 0 5px rgba(211, 171, 130, 0.5);
+    }
+
+    .item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .item-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .item-info span {
+        font-size: 0.9rem;
+        color: var(--text-sub);
+    }
+
+    /* 屬性槽位 */
+    .slots-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-grow: 1;
+        margin-bottom: 20px;
+    }
+
+    .option-slot {
+        background: var(--slot-bg);
+        padding: 12px 15px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        min-height: 50px;
+    }
+    
+    .option-slot:hover {
+        border-color: #555;
+    }
+
+    .option-name {
+        flex: 1;
+    }
+
+    /* 右側：控制與數據 */
+    .control-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* 數據儀表板 */
+    .stats-card {
+        background: var(--panel-bg);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid var(--border-color);
+    }
+
+    /* 統計圖片佔位 */
+    .stats-image-placeholder {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        border: 2px solid var(--primary-color);
+        background: #000;
+        box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .stats-image-placeholder img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .stat-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+    }
+
+    .stat-row:last-child { margin-bottom: 0; }
+
+    .stat-label { 
+        color: var(--text-sub); 
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .stat-value { 
+        font-weight: bold; 
+        color: #fff;
+        font-family: 'Consolas', monospace;
+    }
+
+    .stat-value.highlight { color: var(--accent-color); font-size: 1.1rem; }
+    
+    .rate-info {
+        font-size: 0.75rem;
+        color: #666;
+        font-weight: normal;
+    }
+    
+    /* 設定區 */
+    /* 統計標題區塊 */
+    .stats-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed var(--border-color);
+    }
+    
+    /* 統計標題文字 */
+    .stats-title {
+        color: var(--max-stat-color);
+        font-weight: bold;
+        font-size: 1.1rem;
+        text-shadow: 0 0 5px rgba(211, 171, 130, 0.5);
+    }
+
+    /* 按鈕群組 */
+    .buttons-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    button {
+        border: none;
+        padding: 15px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.1s, filter 0.2s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-roll {
+        background: linear-gradient(135deg, var(--primary-color), #00b0ff);
+        color: #000;
+        box-shadow: 0 4px 15px rgba(0, 229, 255, 0.3);
+    }
+
+    .btn-search {
+        background: rgba(255, 215, 0, 0.1);
+        color: var(--accent-color);
+        border: 1px solid var(--accent-color);
+    }
+    .btn-search:hover { background: rgba(255, 215, 0, 0.2); }
+
+    .btn-reset {
+        background: transparent;
+        color: var(--text-sub);
+        border: 1px dashed var(--border-color);
+    }
+    .btn-reset:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        border-color: #666;
+    }
+
+    /* 底部資訊區塊：累積瀏覽靠左、最後更新靠右 */
+    .footer-links {
+        margin-top: 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        max-width: 900px;
+        padding: 0 2px;
+    }
+
+    .footer-updated {
+        color: #666;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        white-space: nowrap;
+    }
+
+    /* 詞條列與鎖定 */
+    .option-slot { gap: 10px; }
+    .option-slot.locked { border-color: var(--accent-color); background: rgba(255, 215, 0, 0.07); }
+    .option-slot.hit .option-name { font-weight: bold; }
+    .cap-note { color: #777; font-size: 0.75rem; margin-left: 6px; }
+    .lock-btn {
+        flex-shrink: 0; min-width: 84px; padding: 6px 10px; font-size: 0.8rem; border-radius: 6px;
+        background: transparent; color: var(--text-sub); border: 1px solid #555568;
+    }
+    .lock-btn[aria-pressed="true"] { background: var(--accent-color); border-color: var(--accent-color); color: #000; }
+    .lock-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* 合計 */
+    .panel-footer { border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: auto; }
+    .footer-title { color: var(--text-sub); font-weight: bold; margin-bottom: 8px; }
+    #totals { min-height: 84px; }
+    .total-line { display: flex; justify-content: space-between; gap: 10px; font-size: 0.9rem; padding: 3px 0; }
+    .total-line b { color: var(--primary-color); font-family: 'Consolas', monospace; white-space: nowrap; }
+
+    /* 目標數值設定 */
+    .target-box { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; margin-top: 15px; font-size: 0.9rem; }
+    .target-box label { display: block; color: var(--text-sub); margin: 8px 0 4px; }
+    .target-box label:first-child { margin-top: 0; }
+    .target-box select {
+        width: 100%; padding: 8px; border-radius: 6px; font: inherit;
+        background: var(--bg-color); color: var(--accent-color); border: 1px solid #555568;
+    }
+    .target-box [hidden] { display: block; visibility: hidden; }
+    #target-hint { margin-top: 8px; font-size: 0.8rem; line-height: 1.5; color: #ff7b72; }
+    #target-hint { height: 4.5em; overflow-y: auto; }
+    #search-message {
+        padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5;
+        border: 1px solid #ff7b72; color: #ff7b72;
+    }
+    #search-message.ok { border-color: var(--border-color); color: var(--text-main); }
+    #search-message { min-height: 42px; }
+    #search-message:empty { visibility: hidden; }
+    button:focus-visible, select:focus-visible, input:focus-visible, .nav-link-card:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+
+    .option-slot { min-height: 64px; }
+
+    /* RWD：手機版最上方條列預設收合僅顯示 ▾ */
+    @media (max-width: 768px) {
+        body { padding: 0 14px 20px; gap: 16px; }
+        .top-nav { margin: 0 -14px; }
+        .top-nav-inner { flex-direction: column; gap: 8px; padding: 8px 12px; }
+        .mobile-nav-toggle { display: flex; }
+        .top-nav-links {
+            display: none;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            overflow-x: visible;
+            padding: 0;
+        }
+        .top-nav.is-open .top-nav-links { display: flex; }
+        .nav-link-card { max-width: none; justify-content: flex-start; }
+        .container { grid-template-columns: 1fr; margin: 0; }
+        .weapon-panel { min-height: auto; }
+        .footer-links { flex-wrap: wrap; }
+        .footer-updated { white-space: normal; }
+        .footer-updated:last-child { margin-left: auto; text-align: right; }
+    }
+
+    /* ===== 角落按鈕：淺色模式 / 靜音 ===== */
+    .top-nav .top-nav-inner { align-items: center; gap: 8px; }
+    .top-nav .top-nav-links { flex: 1; min-width: 0; }
+    .top-nav .corner-btn { flex-shrink: 0; min-width: 44px; height: 44px; width: auto; margin: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 4px;
+        border: 1px solid var(--n-line); border-radius: 8px; background: var(--n-card); color: var(--n-ink); font-family: inherit; font-size: 0.85rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; box-shadow: none; }
+    .top-nav .corner-btn:hover { border-color: var(--n-hi); background: var(--n-card); color: var(--n-ink); }
+    @media (max-width: 768px) {
+        .top-nav .top-nav-inner { display: grid; grid-template-columns: auto 1fr auto; }
+        .top-nav .corner-btn { height: 36px; }
+        .top-nav .mobile-nav-toggle { grid-column: 2; grid-row: 1; }
+        .top-nav .top-nav-links { grid-column: 1 / -1; grid-row: 2; }
+        .top-nav .corner-btn.is-right { grid-column: 3; grid-row: 1; }
+    }
+    .top-nav { --n-card: var(--slot-bg); --n-line: var(--border-color); --n-ink: var(--text-main); --n-hi: var(--primary-color); }
+    @media (max-width: 768px) { .top-nav .top-nav-inner { padding: 8px 12px; } }
+    :root[data-theme="light"] { --bg-color: #f2f3f7; --panel-bg: #ffffff; --slot-bg: #eceef4; --border-color: #d5d7e0;
+        --text-main: #1e1e26; --text-sub: #555568; color-scheme: light; --primary-color: #00738a; --accent-color: #8a6200; --max-stat-color: #8a5a2b; --min-stat-color: #6b6b6b; }
+    :root[data-theme="light"] :is(.weapon-panel, .score-accordion-panel) { box-shadow: 0 5px 18px rgba(0,0,0,0.08); }
+    :root[data-theme="light"] .stat-value { color: var(--text-main); }
+    :root[data-theme="light"] .stat-value.highlight { color: var(--accent-color); }
+    :root[data-theme="light"] .option-slot:hover { border-color: #aaa; }
+    :root[data-theme="light"] .btn-roll { color: #fff; background: linear-gradient(135deg, #00738a, #0277bd); }
+    :root[data-theme="light"] .btn-reset:hover { background: rgba(0,0,0,0.05); color: var(--text-main); border-color: #888; }
+    :root[data-theme="light"] :is(.rate-info, #rate-display) { filter: brightness(0.65); }
+    :root[data-theme="light"] .site-footer { color: #5f5f6b; }
+    :root[data-theme="light"] .top-nav { box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+    :root[data-theme="light"] :is(.item-info h2, .stats-title) { text-shadow: none; }
+    :root[data-theme="light"] .lock-btn { border-color: #b4b7c4; }
+    :root[data-theme="light"] .lock-btn[aria-pressed="true"] { color: #fff; border-color: var(--accent-color); }
+    :root[data-theme="light"] .target-box { background: rgba(0,0,0,0.04); }
+    :root[data-theme="light"] .target-box select { border-color: var(--border-color); }
+    :root[data-theme="light"] #target-hint { color: #c22f45; }
+    :root[data-theme="light"] #search-message:not(.ok) { color: #c22f45; border-color: #c22f45; }
+    :root[data-theme="light"] .cap-note { color: #6b6b6b; }
+    :root[data-theme="light"] .footer-updated { color: #5f5f6b; }
+</style>
+</head>
+<body>
+
+<header class="top-nav" id="top-nav" aria-label="其他模擬器與機率來源">
+    <div class="top-nav-inner">
+        <button type="button" class="corner-btn" id="theme-toggle"></button>
+        <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="top-nav-links" aria-label="展開連結選單">▾</button>
+        <nav class="top-nav-links" id="top-nav-links">
+            <a class="nav-link-card" href="https://elsword-event.beanfun.com/eventad/eventad?eventadid=17373" target="_blank" rel="noopener noreferrer">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/shared/images/%E8%98%BF%E8%94%94.png" alt="機率來源圖示">
+                <span>機率來源</span>
+            </a>
+            <a class="nav-link-card" href="../Nebulon-Suit-Armor/index.html" data-tool="Nebulon-Suit-Armor">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Nebulon-Suit-Armor/images/%E9%98%B2%E5%85%B7%E5%B1%AC%E6%80%A7%E8%AE%8A%E6%8F%9B%E7%9F%B3.webp" alt="內布隆防具圖示">
+                <span>內布隆防具</span>
+            </a>
+            <a class="nav-link-card" href="../undead-dragon/index.html" data-tool="undead-dragon">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/undead-dragon/images/%E6%A0%B8%E5%BF%83%E5%82%99%E4%BB%BD%E6%A8%A1%E7%B5%84.png" alt="死龍武器圖示">
+                <span>死龍武器</span>
+            </a>
+            <a class="nav-link-card" href="../Elsword_Strengthen/index.html" data-tool="Elsword_Strengthen">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E7%9F%B3.png" alt="強化模擬圖示">
+                <span>強化模擬</span>
+            </a>
+            <a class="nav-link-card" href="../ice-simulator/index.html" data-tool="ice-simulator">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/ice-simulator/images/IceBurners/%E7%A7%98%E5%AE%B4%E5%81%87%E9%9D%A2.png" alt="冰機模擬圖示">
+                <span>冰機模擬</span>
+            </a>
+        </nav>
+        <button type="button" class="corner-btn is-right" id="mute-toggle"></button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="weapon-panel">
+        <div class="panel-header">
+            <!-- 裝備圖片位置：更換 src 即可 -->
+            <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Artifact-Equipment-Effect-Transmute/images/%E8%81%96%E7%8D%B8%E8%A3%9D%E5%82%99.png" class="item-image" alt="裝備圖片">
+            <div class="item-info">
+                <h2>迷鏡山谷聖獸裝備</h2>
+                <span>效果變換模擬</span>
+            </div>
+        </div>
+
+        <div id="result" class="slots-container"></div>
+
+        <div class="panel-footer">
+            <div class="footer-title">素質合計</div>
+            <div id="totals"></div>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <div class="stats-card">
+            <div class="stats-header">
+                <!-- 變換石圖片位置：更換 src 即可 -->
+                <div class="stats-image-placeholder">
+                    <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Artifact-Equipment-Effect-Transmute/images/%E8%AE%8A%E6%8F%9B%E7%9F%B3.png" alt="變換石圖片">
+                </div>
+                <div class="stats-title">聖獸裝備效果變換石</div>
+            </div>
+
+            <div class="stat-row">
+                <span class="stat-label">變換次數</span>
+                <span id="click-count" class="stat-value">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">消耗素材</span>
+                <span class="stat-value"><span id="material-count">0</span> 顆</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">台幣估算 (每顆29NT)</span>
+                <span class="stat-value highlight">NT$ <span id="ed-twd">0</span></span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">
+                    港幣估算
+                    <span id="rate-display" class="rate-info">(讀取匯率中...)</span>
+                </span>
+                <span class="stat-value">HK$ <span id="ed-hkd">0</span></span>
+            </div>
+
+            <div class="target-box">
+                <label for="target-stat">目標詞條</label>
+                <select id="target-stat"></select>
+                <label for="target-select" id="target-value-label">目標數值 (三排合計，達到以上)</label>
+                <select id="target-select"></select>
+                <div id="target-hint" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <div class="buttons-group">
+            <button class="btn-reset" id="btn-reset">🔄 重置累積</button>
+            <button class="btn-roll" id="btn-roll">🎲 效果變換(<span id="next-cost">1</span>)</button>
+            <button class="btn-search" id="btn-search">🔍 搜尋目標數值</button>
+            <div id="search-message" role="alert"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 底部資訊 -->
+<div class="footer-links">
+    <div class="footer-updated">累積瀏覽：<span id="busuanzi_page_uv">載入中...</span></div>
+    <div class="footer-updated">最後更新日期：2026/12/30</div>
+</div>
+
+<script>
+const PRICE_TWD = 29;
+let hkdToTwdRate = 4.1;
+let clickCount = 0;
+let materialCount = 0;
+
+// [顯示名稱, 出現機率%, 每段數值, 前綴, 單位, 上限註記]；每個詞條有 10 段數值，各 10%
+const options = [
+    ["物理/魔法攻擊力", 3.4482, 0.1, "+", "%", ""],
+    ["兩極化:攻擊/被擊傷害", 3.4482, 0.1, "+", "%", ""],
+    ["致命一擊傷害", 3.4482, 0.1, "+", "%", ""],
+    ["額外傷害", 3.4482, 0.1, "+", "%", ""],
+    ["給予Boss的傷害增加", 3.4482, 0.1, "+", "%", ""],
+    ["指令攻擊傷害增加", 3.4482, 0.1, "+", "%", ""],
+    ["柔和的技能傷害增加", 3.4482, 0.1, "+", "%", ""],
+    ["強韌的技能傷害增加", 3.4482, 0.1, "+", "%", ""],
+    ["強烈的技能傷害增加", 3.4482, 0.1, "+", "%", ""],
+    ["超越的技能傷害增加", 3.4482, 0.1, "+", "%", ""],
+    ["所有技能傷害", 3.4482, 0.1, "+", "%", ""],
+    ["無視敵人物理/魔法防禦力", 3.4482, 0.1, "+", "%", ""],
+    ["致命一擊", 3.4484, 0.3, "+", "%", ""],
+    ["極大化", 3.4484, 0.3, "+", "%", ""],
+    ["MP消耗量", 3.4484, 0.3, "-", "%", "最大 35%"],
+    ["動作速度", 3.4484, 0.3, "+", "%", ""],
+    ["移動速度", 3.4484, 0.7, "+", "%", ""],
+    ["跳躍速度", 3.4484, 0.7, "+", "%", ""],
+    ["攻擊時MP回復", 3.4484, 0.3, "+", "%", ""],
+    ["被攻擊時MP回復", 3.4484, 0.3, "+", "%", ""],
+    ["覺醒回復速度", 3.4484, 0.3, "+", "%", ""],
+    ["覺醒持續時間", 3.4484, 0.3, "+", "%", ""],
+    ["消耗道具的冷卻時間減少", 3.4484, 0.3, "", "%", ""],
+    ["物理防禦力", 3.4482, 0.3, "+", "%", ""],
+    ["魔法防禦力", 3.4482, 0.3, "+", "%", ""],
+    ["HP", 3.4482, 0.7, "+", "%", ""],
+    ["傷害減少", 3.4482, 0.3, "+", "%", ""],
+    ["所受Boss傷害減少", 3.4482, 0.3, "-", "%", ""],
+    ["所有屬性抵抗", 3.4482, 3, "+", "", ""]
+];
+
+// 每排：opt = 詞條索引，tier = 第幾段 (1~10)
+let rows = emptyRows();
+function emptyRows() { return [0, 1, 2].map(() => ({ opt: null, tier: 0, locked: false })); }
+
+const $ = id => document.getElementById(id);
+const num = v => String(Math.round(v * 10) / 10);
+const valueText = (i, tier) => options[i][3] + num(options[i][2] * tier) + options[i][4];
+const lockedCount = () => rows.filter(r => r.locked).length;
+const randomTier = () => Math.floor(Math.random() * 10) + 1;
+
+// 三排各自獨立抽選，詞條可以重複
+function randomOption() {
+    const total = options.reduce((s, o) => s + o[1], 0);
+    let r = Math.random() * total, last = 0;
+    for (let i = 0; i < options.length; i++) {
+        last = i;
+        r -= options[i][1];
+        if (r < 0) return i;
+    }
+    return last;
+}
+
+// 靜音狀態（會記住選擇）
+let isMuted = false;
+try { isMuted = localStorage.getItem('muted') === '1'; } catch (e) {}
+
+function getRandomOptions() {
+	const ClickSOUNDS = "https://raw.githubusercontent.com/add1010751/elsword-tools/main/shared/audio/%E9%BB%9E%E6%93%8A.mp3";
+	if (!isMuted) new Audio(ClickSOUNDS).play().catch(() => {});
+	
+    const cost = 1 + lockedCount();
+    rows.forEach(r => {
+        if (!r.locked) r.opt = randomOption();
+        r.tier = randomTier();
+    });
+    clickCount++;
+    materialCount += cost;
+    showMessage("");
+    render();
+}
+
+/* ---------- 目標搜尋 ---------- */
+function isTopMode() { return $('target-stat').value === "top"; }
+
+function readTarget() {
+    const i = Number($('target-stat').value);
+    const value = Number($('target-select').value);
+    return { i, value };
+}
+
+// 依目前鎖定狀態，判斷能否達成
+function analyzeTarget() {
+    if (isTopMode()) {
+        return lockedCount() > 0 ? { ok: true } : { ok: false, reason: "請先鎖定至少一排詞條。" };
+    }
+    const { i, value } = readTarget();
+    const [name, , step, , unit] = options[i];
+
+    // 可能出現目標詞條的排：未鎖定，或鎖定的正是目標詞條
+    const usable = rows.filter(r => !r.locked || r.opt === i).length;
+    const max = usable * step * 10;
+    if (value > max + 1e-9) {
+        const why = usable === 0
+            ? `三排都鎖定了其他詞條，不可能出現「${name}」。`
+            : `目前條件下「${name}」最高只能到 ${num(max)}${unit}（可用 ${usable} 排 × ${num(step * 10)}${unit}）。`;
+        return { ok: false, reason: why };
+    }
+    return { ok: true, i, value };
+}
+
+// 逐次變換：洗到目標詞條的排立即鎖定，之後素材隨鎖定排數增加
+function searchWithSmartLock({ i, value }) {
+	const ClickSOUNDS = "https://raw.githubusercontent.com/add1010751/elsword-tools/main/shared/audio/%E9%BB%9E%E6%93%8A.mp3";
+	if (!isMuted) new Audio(ClickSOUNDS).play().catch(() => {});
+    const need = Math.ceil(value / options[i][2] - 1e-9);
+    let tries = 0, materials = 0, sum = 0;
+    do {
+        materials += 1 + lockedCount();
+        tries++;
+        sum = 0;
+        rows.forEach(r => {
+            if (!r.locked) r.opt = randomOption();
+            r.tier = randomTier();
+            if (r.opt === i) {
+                sum += r.tier;
+                r.locked = true;
+            }
+        });
+    } while (sum < need);
+
+    clickCount += tries;
+    materialCount += materials;
+    render();
+    showMessage(`花費 ${materials.toLocaleString()} 顆達成目標。`, true);
+}
+
+// 鎖定的詞條全部同時洗到頂值為止；未鎖定的排照常重骰，不會自動上鎖
+function searchLockedTop() {
+    const cost = 1 + lockedCount();
+    let tries = 0;
+    do {
+        tries++;
+        rows.forEach(r => {
+            if (!r.locked) r.opt = randomOption();
+            r.tier = randomTier();
+        });
+    } while (rows.some(r => r.locked && r.tier < 10));
+
+    clickCount += tries;
+    materialCount += tries * cost;
+    render();
+    showMessage(`花費 ${(tries * cost).toLocaleString()} 顆達成目標。`, true);
+}
+
+// 已經有的成果不重骰：先鎖住目標詞條，若已達標就直接結束
+function keepExistingResult({ i, value }) {
+    if (isTopMode()) return rows.every(r => !r.locked || r.tier === 10);
+    let sum = 0;
+    rows.forEach(r => {
+        if (r.opt === i) { r.locked = true; sum += r.tier; }
+    });
+    return sum >= Math.ceil(value / options[i][2] - 1e-9);
+}
+
+function findCustomTargetOptions() {
+    const a = analyzeTarget();
+    if (!a.ok) { render(); showMessage("無法搜尋，請看上方提示。"); return; }
+    if (keepExistingResult(a)) { render(); showMessage("目前素質已達成目標，未消耗素材。", true); return; }
+    if (isTopMode()) searchLockedTop();
+    else searchWithSmartLock(a);
+}
+
+/* ---------- 畫面 ---------- */
+function showMessage(text, ok = false) {
+    const box = $('search-message');
+    box.textContent = text;
+    box.className = ok ? "ok" : "";
+}
+
+function render() {
+    const targetIndex = Number($('target-stat').value);
+    $('result').innerHTML = rows.map((r, n) => {
+        let text = '<span style="color:var(--text-sub)">尚未鑑定</span>';
+        if (r.opt !== null) {
+            const o = options[r.opt];
+            let style = "";
+            if (r.tier === 1) style = "color: var(--min-stat-color);";
+            else if (r.tier === 10) style = "color: var(--max-stat-color); text-shadow: 0 0 5px rgba(211,171,130,0.5);";
+            const cap = o[5] ? `<span class="cap-note">(${o[5]})</span>` : "";
+            text = `<span style="${style}">${o[0]} ${valueText(r.opt, r.tier)}</span>${cap}`;
+        }
+        const cls = ["option-slot", r.locked ? "locked" : "", r.opt === targetIndex ? "hit" : ""].join(" ");
+        return `<div class="${cls}">
+            <button class="lock-btn" data-row="${n}" aria-pressed="${r.locked}"
+                aria-label="鎖定第 ${n + 1} 排詞條" ${r.opt === null ? "disabled" : ""}>${r.locked ? "🔒 已鎖定" : "🔓 鎖定"}</button>
+            <span class="option-name">${text}</span>
+        </div>`;
+    }).join("");
+
+    const sums = new Map();
+    rows.forEach(r => { if (r.opt !== null) sums.set(r.opt, (sums.get(r.opt) || 0) + r.tier); });
+    $('totals').innerHTML = [...sums].map(([i, tier]) =>
+        `<div class="total-line"><span>${options[i][0]}</span><b>${valueText(i, tier)}</b></div>`
+    ).join("") || '<div class="total-line"><span style="color:var(--text-sub)">尚無素質</span></div>';
+
+    const twd = materialCount * PRICE_TWD;
+    $('click-count').textContent = clickCount.toLocaleString();
+    $('material-count').textContent = materialCount.toLocaleString();
+    $('next-cost').textContent = 1 + lockedCount();
+    $('ed-twd').textContent = twd.toLocaleString();
+    $('ed-hkd').textContent = Math.round(twd / hkdToTwdRate).toLocaleString();
+    updateHint();
+}
+
+function updateHint() {
+    const a = analyzeTarget();
+    $('target-hint').textContent = a.ok ? "" : a.reason;
+}
+
+function fillTargetValues() {
+    const top = isTopMode();
+    $('target-value-label').hidden = top;
+    $('target-select').hidden = top;
+    if (top) return;
+    const [, , step, , unit] = options[Number($('target-stat').value)];
+    let html = "";
+    for (let t = 30; t >= 1; t--) html += `<option value="${num(step * t)}">${num(step * t)}${unit}</option>`;
+    $('target-select').innerHTML = html;
+    $('target-select').value = num(step * 10);
+}
+
+function resetSimulation() {
+	const ClickSOUNDS = "https://raw.githubusercontent.com/add1010751/elsword-tools/main/shared/audio/%E9%BB%9E%E6%93%8A.mp3";
+	if (!isMuted) new Audio(ClickSOUNDS).play().catch(() => {});
+    clickCount = 0;
+    materialCount = 0;
+    showMessage("");
+    render();
+}
+
+async function fetchExchangeRate() {
+    const rateDisplay = $('rate-display');
+    try {
+        const data = await (await fetch('https://open.er-api.com/v6/latest/HKD')).json();
+        if (!data?.rates?.TWD) throw new Error("匯率資料格式錯誤");
+        hkdToTwdRate = data.rates.TWD;
+        rateDisplay.textContent = `(1:${hkdToTwdRate.toFixed(2)})`;
+        rateDisplay.style.color = '#a0a0b0';
+        render();
+    } catch (error) {
+        console.error("匯率獲取失敗:", error);
+        rateDisplay.textContent = `(預設 1:${hkdToTwdRate})`;
+        rateDisplay.style.color = '#d32f2f';
+    }
+}
+
+/* 手機版最上方條列展開／收起 */
+const topNav = $('top-nav');
+const mobileNavToggle = $('mobile-nav-toggle');
+mobileNavToggle.addEventListener('click', () => {
+    const open = !topNav.classList.contains('is-open');
+    topNav.classList.toggle('is-open', open);
+    mobileNavToggle.setAttribute('aria-expanded', String(open));
+    mobileNavToggle.setAttribute('aria-label', open ? '收起連結選單' : '展開連結選單');
+    mobileNavToggle.textContent = open ? '▴' : '▾';
+});
+
+$('target-stat').innerHTML = '<option value="top">當前鎖定詞條洗到頂%</option>'
+    + options.map((o, i) => `<option value="${i}">${o[0]}</option>`).join("");
+$('target-stat').value = "0";
+fillTargetValues();
+$('target-stat').addEventListener('change', () => { fillTargetValues(); showMessage(""); render(); });
+$('target-select').addEventListener('change', () => {
+    showMessage("");
+    updateHint();
+});
+$('result').addEventListener('click', e => {
+    const btn = e.target.closest('.lock-btn');
+    if (!btn) return;
+    const n = Number(btn.dataset.row);
+    rows[n].locked = !rows[n].locked;
+    showMessage("");
+    render();
+    document.querySelector(`.lock-btn[data-row="${n}"]`).focus();
+});
+$('btn-roll').addEventListener('click', getRandomOptions);
+$('btn-search').addEventListener('click', findCustomTargetOptions);
+$('btn-reset').addEventListener('click', resetSimulation);
+render();
+fetchExchangeRate();
+</script>
+<script
+  src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js"
+  defer>
+</script>
+<script>
+(() => {
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme-toggle');
+    const muteBtn = document.getElementById('mute-toggle');
+    const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) {} };
+    function show() {
+        const light = root.dataset.theme === 'light';
+        themeBtn.textContent = light ? '🌙 深色' : '☀️ 淺色';
+        themeBtn.setAttribute('aria-label', light ? '切換為深色網頁' : '切換為淺色網頁');
+        muteBtn.textContent = isMuted ? '🔇 靜音' : '🔊 音效';
+        muteBtn.setAttribute('aria-label', '靜音');
+        muteBtn.setAttribute('aria-pressed', String(isMuted));
+    }
+    themeBtn.addEventListener('click', () => {
+        const light = root.dataset.theme !== 'light';
+        if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+        save('theme', light ? 'light' : 'dark');
+        show();
+    });
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        save('muted', isMuted ? '1' : '0');
+        show();
+    });
+    show();
+})();
+</script>
+<script src="../../shared/nav.js"></script>
+</body>
+</html>
