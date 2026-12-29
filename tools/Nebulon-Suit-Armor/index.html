@@ -800,6 +800,10 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
     :root[data-theme="light"] .calc-layout-btn[aria-pressed="true"] { background: var(--slot-bg); box-shadow: inset 0 0 0 1px rgba(0, 115, 138, 0.45); }
     .tooltip-wrap::after { left: auto; right: -4px; transform: none; max-width: min(240px, calc(100vw - 60px)); }
 </style>
+<style>
+.top-nav-links a.nav-link-card[aria-current="page"], .top-nav-links a.nav-link-card[aria-current="page"]:hover {
+  border: 1px solid #f5b301; background: rgba(245,179,1,.2); box-shadow: 0 0 10px rgba(245,179,1,.7); transform: none; opacity: 1; cursor: default; pointer-events: none; }
+</style>
 </head>
 <body>
 
@@ -811,6 +815,10 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
             <a class="nav-link-card" href="https://m.elsword.nexon.com/news/probability/354" target="_blank" rel="noopener noreferrer">
                 <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/shared/images/%E8%98%BF%E8%94%94.png" alt="">
                 <span>機率來源</span>
+            </a>
+            <a class="nav-link-card" aria-current="page" aria-disabled="true">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Nebulon-Suit-Armor/images/%E9%98%B2%E5%85%B7%E5%B1%AC%E6%80%A7%E8%AE%8A%E6%8F%9B%E7%9F%B3.webp" alt="">
+                <span>內布隆防具</span>
             </a>
             <a class="nav-link-card" href="../undead-dragon/index.html" data-tool="undead-dragon">
                 <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/undead-dragon/images/%E6%A0%B8%E5%BF%83%E5%82%99%E4%BB%BD%E6%A8%A1%E7%B5%84.png" alt="">
