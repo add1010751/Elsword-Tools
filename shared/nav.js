@@ -4,5 +4,8 @@ document.addEventListener('click', e => {
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
   if (window.parent !== window) parent.postMessage({ tool: a.dataset.tool }, location.origin);
-  else location.href = '../../index.html#' + a.dataset.tool; // 直接開啟子頁時
+  else { // 直接開啟子頁時
+    try { sessionStorage.setItem('tool', a.dataset.tool); } catch (err) {}
+    location.href = '../../index.html';
+  }
 });
