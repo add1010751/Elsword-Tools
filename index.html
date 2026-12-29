@@ -25,9 +25,9 @@ function sync(f) {
   if (link) document.getElementById('icon').href = link.href;
 }
 
-function show() {
-  const hash = location.hash.slice(1);
-  const name = TOOLS.includes(hash) ? hash : TOOLS[0];
+function show(tool) {
+  const name = TOOLS.includes(tool) ? tool : TOOLS[0];
+  try { sessionStorage.setItem('tool', name); } catch (e) {}
   const now = settings();
   // 離開前記下目前頁面的設定
   if (frames[current]) frames[current].dataset.settings = now;
@@ -48,10 +48,11 @@ function show() {
 }
 
 addEventListener('message', e => {
-  if (e.origin === location.origin && TOOLS.includes(e.data?.tool)) location.hash = e.data.tool;
+  if (e.origin === location.origin && TOOLS.includes(e.data?.tool)) show(e.data.tool);
 });
-addEventListener('hashchange', show);
-show();
+let last;
+try { last = sessionStorage.getItem('tool'); } catch (e) {}
+show(last);
 </script>
 </body>
 </html>
