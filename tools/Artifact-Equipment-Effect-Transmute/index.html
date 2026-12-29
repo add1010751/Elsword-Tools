@@ -472,6 +472,10 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
     :root[data-theme="light"] .cap-note { color: #6b6b6b; }
     :root[data-theme="light"] .footer-updated { color: #5f5f6b; }
 </style>
+<style>
+.top-nav-links a.nav-link-card[aria-current="page"], .top-nav-links a.nav-link-card[aria-current="page"]:hover {
+  border: 1px solid #f5b301; background: rgba(245,179,1,.2); box-shadow: 0 0 10px rgba(245,179,1,.7); transform: none; opacity: 1; cursor: default; pointer-events: none; }
+</style>
 </head>
 <body>
 
@@ -485,19 +489,23 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
                 <span>機率來源</span>
             </a>
             <a class="nav-link-card" href="../Nebulon-Suit-Armor/index.html" data-tool="Nebulon-Suit-Armor">
-                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Nebulon-Suit-Armor/images/%E9%98%B2%E5%85%B7%E5%B1%AC%E6%80%A7%E8%AE%8A%E6%8F%9B%E7%9F%B3.webp" alt="內布隆防具圖示">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Nebulon-Suit-Armor/images/%E9%98%B2%E5%85%B7%E5%B1%AC%E6%80%A7%E8%AE%8A%E6%8F%9B%E7%9F%B3.webp" alt="">
                 <span>內布隆防具</span>
             </a>
             <a class="nav-link-card" href="../undead-dragon/index.html" data-tool="undead-dragon">
-                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/undead-dragon/images/%E6%A0%B8%E5%BF%83%E5%82%99%E4%BB%BD%E6%A8%A1%E7%B5%84.png" alt="死龍武器圖示">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/undead-dragon/images/%E6%A0%B8%E5%BF%83%E5%82%99%E4%BB%BD%E6%A8%A1%E7%B5%84.png" alt="">
                 <span>死龍武器</span>
             </a>
+            <a class="nav-link-card" aria-current="page" aria-disabled="true">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Artifact-Equipment-Effect-Transmute/images/%E8%AE%8A%E6%8F%9B%E7%9F%B3.png" alt="">
+                <span>迷鏡山谷</span>
+            </a>
             <a class="nav-link-card" href="../Elsword_Strengthen/index.html" data-tool="Elsword_Strengthen">
-                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E7%9F%B3.png" alt="強化模擬圖示">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E7%9F%B3.png" alt="">
                 <span>強化模擬</span>
             </a>
             <a class="nav-link-card" href="../ice-simulator/index.html" data-tool="ice-simulator">
-                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/ice-simulator/images/IceBurners/%E7%A7%98%E5%AE%B4%E5%81%87%E9%9D%A2.png" alt="冰機模擬圖示">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/ice-simulator/images/IceBurners/%E7%A7%98%E5%AE%B4%E5%81%87%E9%9D%A2.png" alt="">
                 <span>冰機模擬</span>
             </a>
         </nav>
