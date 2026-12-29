@@ -668,6 +668,10 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
     .egg .egg-close { position: relative; margin-top: 28px; }
     @media (prefers-reduced-motion: reduce) { .egg *, .egg::before { animation: none !important; } .egg i { display: none; } }
 </style>
+<style>
+.top-nav-links a.nav-link-card[aria-current="page"], .top-nav-links a.nav-link-card[aria-current="page"]:hover {
+  border: 1px solid #f5b301; background: rgba(245,179,1,.2); box-shadow: 0 0 10px rgba(245,179,1,.7); transform: none; opacity: 1; cursor: default; pointer-events: none; }
+</style>
 </head>
 <body>
 
@@ -695,6 +699,10 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
             <a class="nav-link-card" href="../Elsword_Strengthen/index.html" data-tool="Elsword_Strengthen">
                 <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E7%9F%B3.png" alt="">
                 <span>強化模擬</span>
+            </a>
+            <a class="nav-link-card" aria-current="page" aria-disabled="true">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/ice-simulator/images/IceBurners/%E7%A7%98%E5%AE%B4%E5%81%87%E9%9D%A2.png" alt="">
+                <span>冰機模擬</span>
             </a>
         </nav>
         <button type="button" class="corner-btn is-right" id="mute-toggle"></button>
