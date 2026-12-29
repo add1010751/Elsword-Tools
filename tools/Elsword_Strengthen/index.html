@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>艾爾之光強化模擬器</title>
+		<link rel="icon" type="image/webp"
+		href="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E7%9F%B3.png">
+        <meta
+            name="claude:search"
+            content="艾爾之光裝備強化模擬器。可選鐵匠強化、神聖守護石、神聖守護水晶、自動復原與鐵鎚強化，點擊強化後有音效並統計道具用量。"
+        />
+        <style>
+            /* ===== 版面主題顏色 ===== */
+            :root {
+                box-sizing: border-box;
+                --bg: #121218;
+                --card: #1e1e26;
+                --slot: #2a2a35;
+                --ink: #e0e0e0;
+                --sub: #a0a0b0;
+                --line: #333340;
+                --el: #00e5ff;
+                --gold: #ffd700;
+                --bad: #ff6f7f;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: inherit;
+            }
+            :root.light {
+                --bg: #f2f3f7;
+                --card: #fff;
+                --slot: #eceef4;
+                --ink: #1e1e26;
+                --sub: #555568;
+                --line: #d5d7e0;
+                --el: #00738a;
+                --gold: #8a6200;
+                --bad: #c22f45;
+                color-scheme: light;
+            }
+            .light section {
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            }
+            .light .img {
+                background: rgba(0, 0, 0, 0.04);
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font:
+                    15px/1.5 "Noto Sans TC",
+                    "PingFang TC",
+                    "Microsoft JhengHei",
+                    sans-serif;
+            }
+            /* ===== 整體版面與三欄 ===== */
+            main {
+                max-width: 1150px;
+                margin: auto;
+                padding: 16px;
+            }
+            .cols {
+                display: flex;
+                gap: 12px;
+                align-items: stretch;
+                margin-bottom: 12px;
+            }
+            .col {
+                flex: 1 1 0;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+            }
+            @media (max-width: 768px) {
+                .cols {
+                    flex-direction: column;
+                }
+                .col {
+                    flex: none;
+                    width: 100%;
+                }
+            }
+            .col > section {
+                margin-bottom: 12px;
+            }
+            .col > section:last-child {
+                flex: 1;
+                margin-bottom: 0;
+            }
+            #logs > div {
+                background: var(--slot);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 10px;
+            }
+            #logs b {
+                color: var(--gold);
+            }
+            #logs {
+                margin-top: 10px;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+                gap: 16px;
+                align-items: start;
+            }
+            h1 {
+                font-size: 20px;
+                text-align: center;
+                margin: 4px 0 12px;
+            }
+            section {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 14px;
+                margin-bottom: 12px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            }
+            h1 {
+                color: var(--el);
+            }
+            select {
+                background: var(--slot) !important;
+            }
+            input[type="checkbox"] {
+                accent-color: var(--el);
+            }
+            .stage {
+                text-align: center;
+            }
+            #level {
+                font-size: 42px;
+                font-weight: 900;
+                color: var(--gold);
+                line-height: 1.2;
+            }
+            #msg {
+                min-height: 24px;
+                font-weight: 700;
+            }
+            /* ===== 圖片欄位 ===== */
+            .img {
+                display: inline-flex;
+                flex: none;
+                align-items: center;
+                justify-content: center;
+                width: 36px;
+                height: 36px;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                font-size: 11px;
+                color: var(--sub);
+                overflow: hidden;
+                vertical-align: middle;
+            }
+            .img img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+            /* ===== 按鈕 ===== */
+            button {
+                font: inherit;
+                cursor: pointer;
+                border-radius: 8px;
+                border: 1px solid var(--line);
+                background: none;
+                color: var(--ink);
+                padding: 6px 14px;
+            }
+            button:focus-visible,
+            input:focus-visible {
+                outline: 3px solid var(--gold);
+                outline-offset: 2px;
+            }
+            #go {
+                width: 100%;
+                margin-top: 10px;
+                padding: 10px;
+                font-size: 20px;
+                font-weight: 700;
+                background: linear-gradient(135deg, #00e5ff, #00b0ff);
+                border-color: var(--el);
+                color: #000;
+                box-shadow: 0 4px 15px rgba(0, 229, 255, 0.3);
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                justify-content: center;
+            }
+            #go.broken {
+                background: var(--bad);
+                box-shadow: none;
+                border-color: var(--bad);
+            }
+            #go:disabled {
+                opacity: 0.5;
+                cursor: default;
+            }
+            #go .img {
+                color: #000;
+                border-color: #000;
+            }
+            button:not(#go) {
+                background: var(--slot);
+            }
+            .img {
+                background: rgba(0, 0, 0, 0.25);
+            }
+            #go .img {
+                background: rgba(255, 255, 255, 0.25);
+            }
+            label,
+            .row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 5px 0;
+            }
+            label span:last-child,
+            .row b {
+                margin-left: auto;
+            }
+            .hammer-threshold-panel {
+                margin: 2px 0 6px 28px;
+                font-size: 13px;
+            }
+            .hammer-threshold-title {
+                cursor: pointer;
+                color: var(--sub);
+            }
+            .hammer-threshold {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 0 2px;
+                color: var(--sub);
+                font-size: 13px;
+            }
+            .hammer-threshold input[type="number"] {
+                width: 68px;
+                font: inherit;
+                color: var(--ink);
+                background: var(--slot);
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                padding: 2px 6px;
+                text-align: center;
+            }
+            small {
+                color: var(--sub);
+            }
+            /* ===== 機率與花費表格 ===== */
+            table {
+                width: 100%;
+                text-align: center;
+                border-collapse: collapse;
+                font-variant-numeric: tabular-nums;
+                font-size: 13px;
+            }
+            th {
+                color: var(--sub);
+                font-weight: 400;
+            }
+            
+            /* 各區塊版面 */
+            .weapon-select {
+                justify-content: flex-start;
+            }
+            .input-box {
+                font: inherit;
+                color: var(--ink);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 4px 8px;
+            }
+            .level-row {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 14px;
+            }
+            .item-image {
+                width: 48px;
+                height: 48px;
+            }
+            .pity-bar {
+                display: block;
+                width: 100%;
+                accent-color: var(--gold);
+            }
+            .pity-bar.stone-pity {
+                accent-color: var(--el);
+            }
+            #stonePityBox {
+                margin-top: 6px;
+                min-height: 40px;
+            }
+            .auto-row {
+                display: flex;
+                gap: 8px;
+                justify-content: center;
+                align-items: center;
+                margin-top: 10px;
+            }
+            .target-select {
+                font: inherit;
+                background: var(--card);
+                color: var(--ink);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 6px;
+            }
+            .speed-panel {
+                margin-top: 10px;
+            }
+            .speed-title {
+                cursor: pointer;
+                color: var(--sub);
+            }
+            .speed-label {
+                justify-content: center;
+            }
+            .speed-input {
+                width: 90px;
+                font: inherit;
+                background: var(--slot);
+                color: var(--ink);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 4px 8px;
+            }
+            .stats-panel {
+                display: flex;
+                flex-direction: column;
+            }
+            .reset-button {
+                margin-top: auto;
+                align-self: flex-end;
+            }
+            .confirm-dialog {
+                max-width: 320px;
+                background: var(--card);
+                color: var(--ink);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                text-align: center;
+            }
+            /* ===== 上方導覽列與底部資訊 ===== */
+    .top-nav { --n-bg: #1e1e26; --n-card: #2a2a35; --n-line: #333340; --n-ink: #e0e0e0; --n-hi: #00e5ff;
+        align-self: stretch; background: var(--n-bg); border-bottom: 1px solid var(--n-line); box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+    .top-nav * { box-sizing: border-box; }
+    .top-nav-inner { max-width: 1280px; margin: 0 auto; padding: 3px 11px; display: flex; justify-content: center; }
+    .top-nav .mobile-nav-toggle { display: none; width: 100%; margin: 0; padding: 6px 12px; border: 1px solid var(--n-line); border-radius: 8px;
+        background: var(--n-card); color: var(--n-ink); font-size: 1rem; line-height: 1.2; cursor: pointer; box-shadow: none; }
+    .top-nav-links { display: flex; align-items: center; justify-content: safe center; gap: 10px; overflow-x: auto; scrollbar-width: thin; width: 100%; padding: 5px; }
+    .top-nav .nav-link-card { flex: 1 0 auto; max-width: 220px; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 8px 14px;
+        background: var(--n-card); border: 1px solid transparent; border-radius: 8px; color: var(--n-ink); text-decoration: none;
+        font-size: 0.9rem; font-weight: 500; line-height: 1.5; white-space: nowrap; transition: border-color 0.2s, transform 0.15s; }
+    .top-nav .nav-link-card:hover { border-color: var(--n-hi); transform: translateY(-1px); }
+    .top-nav .nav-link-card img { width: 26px; height: 26px; margin: 0; border-radius: 6px; object-fit: cover; background: #000; flex-shrink: 0; }
+    .top-nav a:focus-visible, .top-nav button:focus-visible { outline: 2px solid var(--n-hi); outline-offset: 2px; }
+    .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; width: 100%; margin-top: 24px; padding: 0 2px; font-size: 0.85rem; line-height: 1.6; color: #777; }
+    .site-footer > :last-child { margin-left: auto; text-align: right; }
+    @media (max-width: 768px) {
+        .top-nav-inner { flex-direction: column; gap: 8px; padding: 8px 12px; }
+        .top-nav .mobile-nav-toggle { display: block; }
+        .top-nav-links { display: none; flex-direction: column; align-items: stretch; gap: 8px; overflow-x: visible; padding: 0; }
+        .top-nav.is-open .top-nav-links { display: flex; }
+        .top-nav .nav-link-card { max-width: none; justify-content: flex-start; }
+    }
+    .top-nav { --n-bg: var(--card); --n-card: var(--slot); --n-line: var(--line); --n-ink: var(--ink); --n-hi: var(--el); }
+    .site-footer { color: var(--sub); }
+
+    /* ===== 武器選取功能 ===== */
+    .weapon-image-button {
+        display:inline-flex; align-items:center; justify-content:center;
+        padding:0; cursor:pointer; flex:none;
+        background-position:center; background-size:cover; background-repeat:no-repeat;
+        transition:transform .15s, box-shadow .15s;
+    }
+    .weapon-image-button:hover { transform:scale(1.06); box-shadow:0 0 12px rgba(0,229,255,.45); }
+    .weapon-image-button:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+    .weapon-picker-backdrop {
+        display:none; position:fixed; inset:0; z-index:9999;
+        background:rgba(0,0,0,.78); align-items:center; justify-content:center; padding:18px;
+    }
+    .weapon-picker-backdrop.is-open { display:flex; }
+    .weapon-picker {
+        width:min(440px,100%); background:var(--card); border:1px solid var(--line);
+        border-radius:12px; padding:18px; box-shadow:0 16px 50px rgba(0,0,0,.65);
+    }
+    .weapon-picker-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .weapon-picker-head h3 { margin:0; color:var(--el); font-size:1.05rem; }
+    .weapon-picker-close {
+        border:1px solid var(--line); background:var(--slot); color:var(--ink); border-radius:7px;
+        padding:5px 11px; cursor:pointer; font:inherit;
+    }
+    .weapon-picker-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+    .weapon-choice {
+        position:relative; aspect-ratio:1; padding:0; border:2px solid var(--line); border-radius:7px;
+        background-color:#09090d; background-image:none; cursor:pointer;
+        min-width:0; overflow:hidden;
+    }
+    .weapon-choice::before {
+        content:""; position:absolute; inset:-6%;
+        background-image:var(--weapon-sprite);
+        background-size:500% 400%; background-repeat:no-repeat;
+        background-position:var(--pos-x, 0%) var(--pos-y, 0%);
+    }
+    .weapon-choice:hover { border-color:var(--el); transform:scale(1.04); }
+    .weapon-choice:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+    .weapon-choice[aria-pressed="true"] { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold); }
+    .weapon-picker-hint { color:var(--sub); font-size:.82rem; margin:12px 0 0; }
+    :root { --weapon-sprite: url("https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E6%AD%A6%E5%99%A8%E7%B6%9C%E5%90%88.png"); }
+
+    /* ===== 角落按鈕：淺色模式 / 靜音 ===== */
+    .top-nav .top-nav-inner { align-items: center; gap: 8px; }
+    .top-nav .top-nav-links { flex: 1; min-width: 0; }
+    .top-nav .corner-btn { flex-shrink: 0; min-width: 44px; height: 44px; width: auto; margin: 0; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 4px;
+        border: 1px solid var(--n-line); border-radius: 8px; background: var(--n-card); color: var(--n-ink); font-family: inherit; font-size: 0.85rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; box-shadow: none; }
+    .top-nav .corner-btn:hover { border-color: var(--n-hi); background: var(--n-card); color: var(--n-ink); }
+    @media (max-width: 768px) {
+        .top-nav .top-nav-inner { display: grid; grid-template-columns: auto 1fr auto; }
+        .top-nav .corner-btn { height: 36px; }
+        .top-nav .mobile-nav-toggle { grid-column: 2; grid-row: 1; }
+        .top-nav .top-nav-links { grid-column: 1 / -1; grid-row: 2; }
+        .top-nav .corner-btn.is-right { grid-column: 3; grid-row: 1; }
+    }
+</style>
+    </head>
+    <body>
+
+<div class="top-nav" id="top-nav">
+    <div class="top-nav-inner">
+        <button type="button" class="corner-btn" id="theme"></button>
+        <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="top-nav-links" aria-label="展開連結選單">▾</button>
+        <nav class="top-nav-links" id="top-nav-links" aria-label="其他模擬器與機率來源">
+            <a class="nav-link-card" href="https://elsword-event.beanfun.com/eventad/eventad?eventadid=8406" target="_blank" rel="noopener noreferrer">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/shared/images/%E8%98%BF%E8%94%94.png" alt="">
+                <span>機率來源</span>
+            </a>
+            <a class="nav-link-card" href="../Nebulon-Suit-Armor/index.html" data-tool="Nebulon-Suit-Armor">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Nebulon-Suit-Armor/images/%E9%98%B2%E5%85%B7%E5%B1%AC%E6%80%A7%E8%AE%8A%E6%8F%9B%E7%9F%B3.webp" alt="">
+                <span>內布隆防具</span>
+            </a>
+            <a class="nav-link-card" href="../Artifact-Equipment-Effect-Transmute/index.html" data-tool="Artifact-Equipment-Effect-Transmute">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Artifact-Equipment-Effect-Transmute/images/%E8%AE%8A%E6%8F%9B%E7%9F%B3.png" alt="">
+                <span>迷鏡山谷</span>
+            </a>
+            <a class="nav-link-card" href="../undead-dragon/index.html" data-tool="undead-dragon">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/undead-dragon/images/%E6%A0%B8%E5%BF%83%E5%82%99%E4%BB%BD%E6%A8%A1%E7%B5%84.png" alt="">
+                <span>死龍武器</span>
+            </a>
+            <a class="nav-link-card" href="../ice-simulator/index.html" data-tool="ice-simulator">
+                <img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/ice-simulator/images/IceBurners/%E7%A7%98%E5%AE%B4%E5%81%87%E9%9D%A2.png" alt="">
+                <span>冰機模擬</span>
+            </a>
+        </nav>
+        <button type="button" class="corner-btn is-right" id="mute" aria-pressed="false">🔊 音效</button>
+    </div>
+</div>
+        <main>
+            <h1>艾爾之光強化模擬器</h1>
+            <div class="cols">
+                <div class="col">
+                    <section>
+                        <label class="weapon-select"
+                            >目前武器強化<select class="input-box" id="cur"></select
+                        ></label>
+                    </section>
+                    <section class="stage">
+                        <div class="level-row">
+                            <div id="level"></div>
+                            <button type="button" class="item-image img weapon-image-button" id="weaponImageButton" aria-label="點擊更換武器" title="點擊更換武器"></button>
+                        </div>
+                        <div id="msg" aria-live="polite">準備強化</div>
+                        <div id="pityBox">
+                            <small id="pityText"></small
+                            ><progress
+                                class="pity-bar"
+                                id="pity"
+                                max="20"
+                                aria-label="保底進度"
+                            ></progress>
+                        </div>
+                        <div id="stonePityBox" style="visibility: hidden" aria-hidden="true">
+                            <small id="stonePityText"> </small
+                            ><progress
+                                class="pity-bar stone-pity"
+                                id="stonePity"
+                                max="50"
+                                value="0"
+                                aria-label="神聖守護石保底進度"
+                            ></progress>
+                        </div>
+                        <button id="go"></button>
+                        <div class="auto-row">
+                            目標
+                            <select class="target-select" id="target">
+                                <option value="7">+7</option>
+                                <option value="8">+8</option>
+                                <option value="9">+9</option>
+                                <option value="10">+10</option>
+                                <option value="11">+11</option>
+                                <option value="12">+12</option>
+                                <option value="13">+13</option>
+                            </select>
+                            <button id="run">自動強化</button>
+                        </div>
+                        <details class="speed-panel">
+                            <summary class="speed-title">自動強化速度</summary>
+                            <label class="speed-label"
+                                >速度（毫秒/次）<input
+                                    class="speed-input"
+                                    type="number"
+                                    id="speed"
+                                    value="50"
+                                    min="10"
+                                    step="10"
+                            /></label>
+                        </details>
+                    </section>
+                </div>
+                <div class="col">
+                    <section>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>成功</th>
+                                    <th>破壞</th>
+                                    <th>無變化</th>
+                                    <th>下降</th>
+                                    <th>初始化</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="rates"></tr>
+                            </tbody>
+                        </table>
+                    </section>
+                    <section id="opts">
+                        <label
+                            ><input type="checkbox" id="smith" />匠人<span
+                                ><small>鐵匠機率</small></span
+                            ></label
+                        >
+                        <label
+                            ><input type="checkbox" id="stone" /><i class="img" data-img="stone"
+                                >圖片</i
+                            >神聖守護石<span><small id="stoneRange">+7～+11</small></span></label
+                        >
+                        <label
+                            ><input type="checkbox" id="crystal" /><i class="img" data-img="crystal"
+                                >圖片</i
+                            >神聖守護水晶<span><small>+12～+13</small></span></label
+                        >
+                        <label
+                            ><input type="checkbox" id="auto" /><i class="img" data-img="scroll"
+                                >圖片</i
+                            >自動復原<span><small>祝福的復原卷軸</small></span></label
+                        >
+                        <label
+                            ><input type="checkbox" id="hammer" /><i class="img" data-img="hammer"
+                                >圖片</i
+                            >鐵鎚強化<span><small>成功率 2 倍</small></span></label
+                        >
+                        <details class="hammer-threshold-panel" id="hammerThresholdBox">
+                            <summary class="hammer-threshold-title">鐵鎚使用等級設定</summary>
+                            <div class="hammer-threshold">
+                                <label style="padding:0; gap:6px;">
+                                    <input type="checkbox" id="hammerMinEnabled" />
+                                    <span>僅在 +</span>
+                                </label>
+                                <input type="number" id="hammerMinLevel" min="0" max="12" value="10" aria-label="鐵鎚最低強化等級" />
+                                <span>以上強化使用鐵鎚</span>
+                            </div>
+                        </details>
+                    </section>
+                </div>
+                <div class="col">
+                    <section class="stats-panel">
+                        <div class="row">強化次數<b id="cTry"></b></div>
+                        <div class="row">破壞次數<b id="cDestroy"></b></div>
+                        <div class="row">神聖守護石<b id="cStone"></b></div>
+                        <div class="row">神聖守護水晶<b id="cCrystal"></b></div>
+                        <div class="row">
+                            總花費（台幣）<b>NT$ <span id="twd">0</span></b>
+                        </div>
+                        <div class="row">
+                            港幣估算<small id="rateText"></small><b>HK$ <span id="hkd">0</span></b>
+                        </div>
+                        <small
+                            >神聖守護石 NT$16<br />神聖守護水晶 NT$48<br />祝福的復原卷軸
+                            NT$98</small
+                        >
+                        <button class="reset-button" id="reset">重置累積</button>
+                    </section>
+                </div>
+            </div>
+            <section>
+                <b>各階段成功花費</b>
+                <div id="logs"></div>
+            </section>
+            <div class="site-footer">
+    <div>累積瀏覽：<span id="busuanzi_page_uv">載入中...</span></div>
+    <div>最後更新日期：2026/12/30</div>
+</div>
+        </main>
+        <dialog class="confirm-dialog" id="confirm">
+            <p><b>是否要自動強化？</b></p>
+            <p>⚠️ 目前未靜音，音效會快速連續播放，請先留意音量。</p>
+            <button id="yes">是</button> <button id="no" autofocus>否</button>
+        </dialog>
+        <script>
+            /* ===== 可自行修改的設定 ===== */
+            // 圖片：填入檔案路徑或 data URI，例如 'images/stone.png'
+            const IMAGES = {
+                item: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E5%A5%BD%E9%81%8B.png",
+                enhance: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E5%BC%B7%E5%8C%96%E7%9F%B3.png",
+                stone: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E7%9F%B3.png",
+                crystal: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E6%B0%B4%E6%99%B6.png",
+                scroll: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9D%E7%A6%8F%E7%9A%84%E5%BE%A9%E5%8E%9F%E5%8D%B7%E8%BB%B8.png",
+                hammer: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E6%A7%8C%E5%AD%90.png",
+            };
+            // 音效：填入音檔路徑即可取代內建合成音
+            const SOUNDS = 
+			{ success: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/audio/%E6%88%90%E5%8A%9F.mp3",
+			none: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/audio/%E5%A4%B1%E6%95%97.mp3",
+			down: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/audio/%E4%B8%8B%E9%99%8D.mp3",
+			reset: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/audio/%E5%88%9D%E5%A7%8B%E5%8C%96.mp3",
+			destroy: "https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/audio/%E7%A0%B4%E5%A3%9E.mp3" };
+			const ClickSOUNDS = "https://raw.githubusercontent.com/add1010751/elsword-tools/main/shared/audio/%E9%BB%9E%E6%93%8A.mp3";
+            // 鐵鎚增加的成功率從哪裡扣：'down' = 下降；'none' = 無變化（官方鐵匠鍊槌表）
+            const HAMMER_FROM = "down";
+            // 復原後等級：true = 保留破壞前等級；false = 回到 +0
+            const RESTORE_KEEPS_LEVEL = true;
+
+            /* 機率(%)：[成功, 破壞, 無變化, 下降, 初始化]，索引 = 目前強化值 */
+            // prettier-ignore
+            const NORMAL = [
+    [100, 0, 0, 0, 0], // +0 -> +1
+    [100, 0, 0, 0, 0], // +1 -> +2
+    [90, 0, 10, 0, 0], // +2 -> +3
+    [80, 0, 20, 0, 0], // +3 -> +4
+    [70, 0, 30, 0, 0], // +4 -> +5
+    [60, 0, 40, 0, 0], // +5 -> +6
+    [20, 0, 80, 0, 0], // +6 -> +7
+    [5, 0, 15, 30, 50], // +7 -> +8
+    [2, 20, 10, 28, 40], // +8 -> +9
+    [1, 25, 7, 27, 40], // +9 -> +10
+    [.7, 35.3, 7, 27, 30], // +10 -> +11
+    [1, 25, 7, 27, 40], // +11 -> +12
+    [1, 29, 3, 27, 40], // +12 -> +13
+];
+            // prettier-ignore
+            const SMITH = [
+    [100, 0, 0, 0, 0], // +0 -> +1
+    [100, 0, 0, 0, 0], // +1 -> +2
+    [94.5, 0, 5.5, 0, 0], // +2 -> +3
+    [84, 0, 16, 0, 0], // +3 -> +4
+    [73.5, 0, 26.5, 0, 0], // +4 -> +5
+    [63, 0, 37, 0, 0], // +5 -> +6
+    [21, 0, 79, 0, 0], // +6 -> +7
+    [5.25, 0, 14.75, 30, 50], // +7 -> +8
+    [2.1, 20, 9.9, 28, 40], // +8 -> +9
+    [1.05, 25, 6.95, 27, 40], // +9 -> +10
+    [.735, 35.3, 6.965, 27, 30], // +10 -> +11
+    [1.05, 25, 6.95, 27, 40], // +11 -> +12
+    [1.05, 29, 2.95, 27, 40], // +12 -> +13
+];
+
+            /* ========== 共用工具與狀態 ========== */
+            const MAX = 13,
+                getEl = (id) => document.getElementById(id),
+                isChecked = (id) => getEl(id).checked;
+            let level, broken, count, pity, stonePity;
+            // 保底 1：+11 下降到 +10 累積 1 點，滿 PITY_MAX 後下次 +11→+12 必定成功
+            const PITY_MAX = 20;
+            // 保底 2（獨立）：使用神聖守護石進行 +7~+10 強化，達對應次數後必成，成功後初始化
+            const STONE_PITY_MAX = { 7: 50, 8: 90, 9: 180, 10: 270 };
+            const guaranteed11 = () => level === 11 && pity >= PITY_MAX;
+            const guaranteedStone = () =>
+                STONE_PITY_MAX[level] !== undefined && stonePity[level] >= STONE_PITY_MAX[level];
+            const guaranteed = () => guaranteed11() || guaranteedStone();
+            const stoneMin = () => (isChecked("smith") ? 9 : 7);
+
+            const useStone = () => isChecked("stone") && level >= stoneMin() && level <= 10 && !guaranteed();
+            const useCrystal = () =>
+                isChecked("crystal") && level >= 11 && level <= 12 && !guaranteed();
+            function hammerMinLevel() {
+                const raw = parseInt(getEl("hammerMinLevel").value, 10);
+                if (Number.isNaN(raw)) return 0;
+                return Math.min(Math.max(raw, 0), MAX - 1);
+            }
+            const useHammer = () => {
+                if (guaranteed()) return false;
+                if (!isChecked("hammer")) return false;
+                if (!isChecked("hammerMinEnabled")) return true;
+                return level >= hammerMinLevel();
+            };
+
+            // 以 0.001% 為單位的整數，避免小數誤差
+
+            /* ========== 機率計算 ========== */
+            function rates() {
+                if (guaranteed()) return [100000, 0, 0, 0, 0];
+                const r = (isChecked("smith") ? SMITH : NORMAL)[level].map((v) =>
+                    Math.round(v * 1000),
+                );
+                if (useHammer()) {
+                    let extra = Math.min(r[0], 100000 - r[0]);
+                    r[0] += extra;
+                    // 指定欄位不足時，依序扣其他欄位
+                    for (const i of HAMMER_FROM === "down" ? [3, 2, 4, 1] : [2, 3, 4, 1]) {
+                        const t = Math.min(extra, r[i]);
+                        r[i] -= t;
+                        extra -= t;
+                    }
+                }
+                if (useStone() || (isChecked("smith") && (level === 7 || level === 8))) {
+                    r[2] += r[3] + r[4];
+                    r[3] = r[4] = 0;
+                }
+                if (useCrystal()) {
+                    r[2] += r[4];
+                    r[4] = 0;
+                }
+                return r;
+            }
+
+            /* ========== 音效與靜音 ========== */
+            let ac;
+            function tone(f, start, dur, type = "sine", to) {
+                const o = ac.createOscillator(),
+                    g = ac.createGain(),
+                    t = ac.currentTime + start;
+                o.type = type;
+                o.frequency.setValueAtTime(f, t);
+                if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+                g.gain.setValueAtTime(0.18, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                o.connect(g).connect(ac.destination);
+                o.start(t);
+                o.stop(t + dur);
+            }
+            let muted = false,
+                timer = null;
+try {
+    muted = localStorage.getItem("muted") === "1";
+} catch (e) {}
+function showMute() {
+    getEl("mute").textContent = muted ? "🔇 靜音" : "🔊 音效";
+    getEl("mute").setAttribute("aria-label", "靜音");
+    getEl("mute").setAttribute("aria-pressed", muted);
+}
+showMute();
+            getEl("mute").onclick = () => {
+                muted = !muted;
+    try {
+        localStorage.setItem("muted", muted ? "1" : "0");
+    } catch (e) {}
+    showMute();
+            };
+            function stop() {
+                clearInterval(timer);
+                timer = null;
+                getEl("run").textContent = "自動強化";
+                render();
+            }
+
+            /* ========== 各階段成功花費紀錄 ========== */
+            const STEPS = [7, 8, 9, 10, 11, 12];
+            let marks, wins;
+            function clearLogs() {
+                marks = {};
+                wins = {};
+                getEl("logs").innerHTML = STEPS.map(
+                    (n) =>
+                        `<div><b>+${n}→+${n + 1}</b><table><thead><tr><th>#</th><th>強化次數</th><th>破壞次數</th><th>神聖守護石</th><th>神聖守護水晶</th></tr></thead><tbody id="log${n}"><tr><td colspan="5">尚未成功</td></tr></tbody></table></div>`,
+                ).join("");
+            }
+            function record(n) {
+                const m = marks[n];
+                if (!m) return;
+                delete marks[n];
+                wins[n] = (wins[n] || 0) + 1;
+                const d = (k) => count[k] - m[k],
+                    s = getEl("log" + n);
+                if (wins[n] === 1) s.innerHTML = "";
+                const row = s.insertRow(0);
+                for (const v of ["#" + wins[n], d("tries"), d("destroy"), d("stone"), d("crystal")])
+                    row.insertCell().textContent = v;
+            }
+            function play(k) {
+                if (muted) return;
+				new Audio(ClickSOUNDS).play().catch();
+                if (SOUNDS[k]) {
+                    new Audio(SOUNDS[k]).play().catch(() => {});
+                    return;
+                }
+                try {
+                    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+                    ac.resume();
+                    if (k === "success")
+                        [523, 659, 784, 1047].forEach((f, i) =>
+                            tone(f, i * 0.08, 0.35, "triangle"),
+                        );
+                    if (k === "none") {
+                        tone(330, 0, 0.12);
+                        tone(330, 0.14, 0.12);
+                    }
+                    if (k === "down") tone(520, 0, 0.45, "sawtooth", 170);
+                    if (k === "reset") {
+                        [440, 330, 247, 165].forEach((f, i) => tone(f, i * 0.13, 0.25, "square"));
+                    }
+                    if (k === "destroy") {
+                        const n = ac.sampleRate * 0.7,
+                            b = ac.createBuffer(1, n, ac.sampleRate),
+                            d = b.getChannelData(0);
+                        for (let i = 0; i < n; i++)
+                            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+                        const s = ac.createBufferSource();
+                        s.buffer = b;
+                        s.connect(ac.destination);
+                        s.start();
+                        tone(140, 0, 0.6, "sawtooth", 40);
+                    }
+                } catch (e) {}
+            }
+
+            /* ========== 強化與復原 ========== */
+            function say(text, bad) {
+                getEl("msg").textContent = text;
+                getEl("msg").style.color = bad ? "var(--bad)" : "var(--gold)";
+            }
+
+            function restore() {
+                count.scroll++;
+                broken = false;
+                if (!RESTORE_KEEPS_LEVEL) level = 0;
+            }
+
+            getEl("go").onclick = () => {
+                if (broken) {
+                    restore();
+                    say("已復原為 +" + level);
+                    return render();
+                }
+                if (level >= MAX) return;
+                const r = rates(),
+                    from = level,
+                    usedStoneNow = useStone();
+                count.tries++;
+                if (usedStoneNow) {
+                    count.stone++;
+                    if (STONE_PITY_MAX[from] !== undefined) {
+                        stonePity[from] = Math.min(stonePity[from] + 1, STONE_PITY_MAX[from]);
+                    }
+                }
+                if (useCrystal()) count.crystal++;
+                let x = Math.random() * 100000,
+                    i = 0;
+                while (i < 4 && x >= r[i]) {
+                    x -= r[i];
+                    i++;
+                }
+                play(["success", "destroy", "none", "down", "reset"][i]);
+                if (i === 0) {
+                    record(from);
+                    if (from === 11) pity = 0;
+                    if (STONE_PITY_MAX[from] !== undefined) stonePity[from] = 0;
+                    level++;
+					say(`強化成功！`);
+                } else if (i === 1) {
+                    broken = true;
+                    count.destroy++;
+                    say("裝備破壞！", true);
+                    if (isChecked("auto")) {
+                        restore();
+						say("裝備破壞，已自動復原", true);
+                    }
+                } else if (i === 2) say("無變化");
+                else if (i === 3) {
+                    if (from === 11) pity = Math.min(pity + 1, PITY_MAX);
+                    level--;
+                    say(`強化下降 +${from} → +${level}`, true);
+                } else {
+                    level = 0;
+                    say(`強化初始化 +${from} → +0`, true);
+                }
+                render();
+            };
+
+            /* ========== 畫面更新 ========== */
+            const slot = (k) => (IMAGES[k] ? `<img src="${IMAGES[k]}" alt="">` : "圖片");
+            function render() {
+                getEl("level").textContent = broken ? "破壞" : "+" + level;
+                const b = getEl("go"),
+                    done = level >= MAX;
+                // 按鈕依目前實際生效的道具變化
+                const used = [];
+                if (!broken && !done) {
+                    if (useStone()) used.push(["stone", "神聖守護石"]);
+                    if (useCrystal()) used.push(["crystal", "神聖守護水晶"]);
+                }
+                const icons = broken
+                    ? ["scroll"]
+                    : used.length
+                      ? used.map((u) => u[0])
+                      : ["enhance"];
+                const text = broken
+                    ? "復原"
+                    : done
+                      ? "已達 +13"
+                      : used.map((u) => u[1]).join("＋") + "強化";
+                b.className = broken ? "broken" : "";
+                b.disabled = !!timer || (done && !broken);
+                b.innerHTML =
+                    icons.map((k) => `<i class="img">${slot(k)}</i>`).join("") +
+                    `<span>${text}</span>`;
+                getEl("rates").innerHTML = (
+                    broken || done
+                        ? [0, 0, 0, 0, 0].map(() => "<td>－</td>")
+                        : rates().map((v) => `<td>${+(v / 1000).toFixed(3)}%</td>`)
+                ).join("");
+                const hammerOn = isChecked("hammer");
+                getEl("hammerMinEnabled").disabled = !hammerOn;
+                getEl("hammerMinLevel").disabled = !hammerOn || !isChecked("hammerMinEnabled");
+                getEl("stoneRange").textContent = `+${stoneMin()}～+11`;
+                getEl("pityBox").hidden = false;
+                getEl("pity").value = pity;
+                getEl("cur").value = level;
+                getEl("pityText").textContent =
+                    `保底 ${pity} / ${PITY_MAX}` +
+                    (pity >= PITY_MAX ? " 下次 +11→+12 必定成功" : "");
+
+                // 神聖守護石獨立保底進度條（保留空間避免跳動）
+                const stoneBox = getEl("stonePityBox");
+                if (STONE_PITY_MAX[level] !== undefined) {
+                    const maxP = STONE_PITY_MAX[level];
+                    const curP = stonePity[level];
+                    stoneBox.style.visibility = "visible";
+                    stoneBox.setAttribute("aria-hidden", "false");
+                    getEl("stonePity").max = maxP;
+                    getEl("stonePity").value = curP;
+                    getEl("stonePityText").textContent =
+                        `守護石保底 ${curP} / ${maxP}` +
+                        (curP >= maxP ? " 下次必定成功" : "");
+                } else {
+                    stoneBox.style.visibility = "hidden";
+                    stoneBox.setAttribute("aria-hidden", "true");
+                    getEl("stonePityText").innerHTML = " ";
+                    getEl("stonePity").value = 0;
+                }
+
+                if (!broken && STEPS.includes(level) && !marks[level]) marks[level] = { ...count };
+                getEl("cTry").textContent = count.tries;
+                getEl("cDestroy").textContent = count.destroy;
+                getEl("cStone").textContent = count.stone;
+                getEl("cCrystal").textContent = count.crystal;
+                showCost();
+            }
+            function reset() {
+                clearLogs();
+                pity = 0;
+                stonePity = { 7: 0, 8: 0, 9: 0, 10: 0 };
+                level = 0;
+                broken = false;
+                count = { tries: 0, destroy: 0, stone: 0, crystal: 0, scroll: 0 };
+                say("準備強化");
+                render();
+            }
+
+            document
+                .querySelectorAll("[data-img]")
+                .forEach((e) => (e.innerHTML = slot(e.dataset.img)));
+            getEl("opts").onchange = render;
+            getEl("hammerMinLevel").oninput = () => {
+                const el = getEl("hammerMinLevel");
+                const v = parseInt(el.value, 10);
+                if (!Number.isNaN(v)) {
+                    if (v < 0) el.value = 0;
+                    if (v > MAX - 1) el.value = MAX - 1;
+                }
+                render();
+            };
+            getEl("reset").onclick = () => {
+                stop();
+                pity = 0;
+                stonePity = { 7: 0, 8: 0, 9: 0, 10: 0 };
+                count = { tries: 0, destroy: 0, stone: 0, crystal: 0, scroll: 0 };
+                clearLogs();
+                render();
+            };
+
+            /* ========== 自動強化 ========== */
+            function startTimer() {
+                clearInterval(timer);
+                timer = setInterval(
+                    () => {
+                        getEl("go").onclick();
+                        if (broken || level >= +getEl("target").value) stop();
+                    },
+                    Math.max(10, +getEl("speed").value || 50),
+                );
+            }
+            getEl("speed").onchange = () => {
+                if (timer) startTimer();
+            };
+            getEl("run").onclick = () => {
+                if (timer) return stop();
+                if (muted) return startRun();
+                getEl("confirm").showModal();
+            };
+            getEl("yes").onclick = () => {
+                getEl("confirm").close();
+                startRun();
+            };
+            getEl("no").onclick = () => getEl("confirm").close();
+            function startRun() {
+                if (timer) return;
+                const target = +getEl("target").value;
+                if (broken) {
+                    if (!isChecked("auto")) return say("請先復原裝備", true);
+                    restore();
+                    render();
+                }
+                if (level >= target) return say("已強化至 +" + target);
+                getEl("run").textContent = "停止";
+                startTimer();
+                render();
+            }
+
+            /* ========== 深淺色主題 ========== */
+            function setTheme(light) {
+                document.documentElement.classList.toggle("light", light);
+                getEl("theme").textContent = light ? "🌙 深色" : "☀️ 淺色";
+            }
+            const sys = matchMedia("(prefers-color-scheme: light)");
+            let saved;
+            try {
+                saved = localStorage.getItem("theme") || localStorage.getItem("theme-choice");
+            } catch (e) {}
+            getEl("theme").onclick = () => {
+                saved = document.documentElement.classList.contains("light") ? "dark" : "light";
+                setTheme(saved === "light");
+                try {
+                    localStorage.setItem("theme", saved);
+                } catch (e) {}
+            };
+            sys.addEventListener("change", () => {
+                if (!saved) setTheme(sys.matches);
+            });
+            setTheme(saved ? saved === "light" : sys.matches);
+
+            /* ========== 花費與港幣匯率 ========== */
+            const PRICE = { stone: 16, crystal: 48, scroll: 98 }; // NT$
+            // 1 港幣兌台幣；讀不到即時匯率時使用預設值
+            let hkdToTwd = 4.22,
+                rateNote = "（預設 1:4.22）";
+            function showCost() {
+                const twd = Object.keys(PRICE).reduce((sum, k) => sum + count[k] * PRICE[k], 0);
+                getEl("twd").textContent = twd.toLocaleString();
+                getEl("hkd").textContent = Math.round(twd / hkdToTwd).toLocaleString();
+                getEl("rateText").textContent = rateNote;
+            }
+            async function fetchRate() {
+                try {
+                    const data = await (
+                        await fetch("https://open.er-api.com/v6/latest/HKD")
+                    ).json();
+                    if (!data.rates || !data.rates.TWD) return;
+                    hkdToTwd = data.rates.TWD;
+                    rateNote = `（1:${hkdToTwd.toFixed(2)}）`;
+                    showCost();
+                } catch (e) {
+                    rateNote = "（預設 1:4.22）";
+                    showCost();
+                }
+            }
+            for (let n = 0; n <= MAX; n++) getEl("cur").add(new Option("+" + n, n));
+            getEl("cur").onchange = () => {
+                const n = +getEl("cur").value;
+                stop();
+                level = n;
+                broken = false;
+                marks = {}; // 手動改階段後，各階段花費重新起算
+                say("目前武器設為 +" + n);
+                render();
+            };
+            reset();
+            fetchRate();
+        </script>
+        <script src="https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js" defer></script>
+        <script>
+            setTimeout(() => {
+                const e = document.getElementById("busuanzi_page_uv");
+                if (e.textContent === "載入中...") e.textContent = "無法載入";
+            }, 8000);
+        </script>
+    <script>
+(() => {
+    const nav = document.getElementById('top-nav');
+    const btn = document.getElementById('mobile-nav-toggle');
+    btn.addEventListener('click', () => {
+        const open = nav.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(open));
+        btn.setAttribute('aria-label', open ? '收起連結選單' : '展開連結選單');
+        btn.textContent = open ? '▴' : '▾';
+    });
+})();
+</script>
+
+        <div class="weapon-picker-backdrop" id="weaponPickerBackdrop" role="dialog" aria-modal="true" aria-labelledby="weaponPickerTitle">
+            <div class="weapon-picker">
+                <div class="weapon-picker-head">
+                    <h3 id="weaponPickerTitle">選擇要更換的武器</h3>
+                    <button type="button" class="weapon-picker-close" id="weaponPickerClose">關閉</button>
+                </div>
+                <div class="weapon-picker-grid" id="weaponPickerGrid"></div>
+                <p class="weapon-picker-hint">點擊任一圖片即可套用；按 Esc 或點擊空白處可關閉。</p>
+            </div>
+        </div>
+        <script>
+        (() => {
+            const sprite = getComputedStyle(document.documentElement).getPropertyValue('--weapon-sprite').trim();
+            const trigger = document.getElementById('weaponImageButton');
+            const backdrop = document.getElementById('weaponPickerBackdrop');
+            const grid = document.getElementById('weaponPickerGrid');
+            const closeButton = document.getElementById('weaponPickerClose');
+            if (!trigger || !backdrop || !grid) return;
+
+            let selectedIndex = 16; // 預設顯示為雙刀
+            const positions = [];
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col < 5; col++) {
+                    if (row === 3 && col > 1) continue;
+                    positions.push({ row, col });
+                }
+            }
+
+            function applyWeapon(index) {
+                const pos = positions[index];
+                selectedIndex = index;
+                const posX = pos.col * 25;
+                const posY = pos.row * (100 / 3);
+                trigger.style.backgroundImage = sprite;
+                trigger.style.backgroundSize = '500% 400%';
+                trigger.style.backgroundRepeat = 'no-repeat';
+                trigger.style.backgroundPosition = `${posX}% ${posY}%`;
+                trigger.setAttribute('aria-label', `目前武器：第 ${index + 1} 把，點擊更換武器`);
+                grid.querySelectorAll('.weapon-choice').forEach((item, i) =>
+                    item.setAttribute('aria-pressed', String(i === selectedIndex))
+                );
+            }
+
+            positions.forEach((pos, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'weapon-choice';
+                button.setAttribute('aria-label', `選擇第 ${index + 1} 把武器`);
+                button.setAttribute('aria-pressed', String(index === selectedIndex));
+                const posX = pos.col * 25;
+                const posY = pos.row * (100 / 3);
+                button.style.setProperty('--pos-x', `${posX}%`);
+                button.style.setProperty('--pos-y', `${posY}%`);
+                button.addEventListener('click', () => {
+                    applyWeapon(index);
+                    closePicker();
+                });
+                grid.appendChild(button);
+            });
+
+            applyWeapon(selectedIndex);
+
+            function openPicker() {
+                backdrop.classList.add('is-open');
+                closeButton.focus();
+            }
+            function closePicker() {
+                backdrop.classList.remove('is-open');
+                trigger.focus();
+            }
+            trigger.addEventListener('click', openPicker);
+            closeButton.addEventListener('click', closePicker);
+            backdrop.addEventListener('click', event => {
+                if (event.target === backdrop) closePicker();
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && backdrop.classList.contains('is-open')) closePicker();
+            });
+        })();
+        </script>
+<script src="../../shared/nav.js"></script>
+</body>
+</html>
