@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>艾爾之光工具箱</title>
+<link rel="icon" href="https://github.com/add1010751/Elsword-Tools/blob/main/shared/images/%E8%98%BF%E8%94%94.png?raw=true">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
+<style>
+  :root { --bg: #15151b; --panel: #1f1f28; --card: #2a2a36; --line: #3a3a48; --ink: #ececf2; --mute: #a5a5b5; --gold: #f5b301; color-scheme: dark; }
+  :root[data-theme="light"] { --bg: #f2f3f7; --panel: #fff; --card: #eceef4; --line: #d5d7e0; --ink: #1e1e26; --mute: #5f5f6b; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--ink); font: 16px/1.7 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 280px; gap: 16px; min-height: calc(100vh - 40px); }
+  section, nav { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  h2 { margin: 24px 0 4px; font-size: 1.05rem; border-bottom: 1px solid var(--line); }
+  ul { margin: 8px 0; padding-left: 1.3em; }
+  p { margin: 0; color: var(--mute); }
+  nav { display: flex; flex-direction: column; gap: 14px; }
+  .tool { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--card); border: 1px solid transparent; border-radius: 8px; color: inherit; text-decoration: none; font-weight: 500; }
+  .tool:hover, .tool:focus-visible { border-color: var(--gold); outline: none; }
+  .tool img { width: 36px; height: 36px; border-radius: 6px; }
+  @media (max-width: 768px) { body { padding: 12px; } main { grid-template-columns: 1fr; min-height: 0; } nav { order: -1; } }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>艾爾之光工具箱</h1>
+    <p>各種模擬工具集中在這裡，選擇一個工具開始使用。</p>
+
+    <!-- 新增日誌：複製下面的 h2 + ul，貼在最上方 -->
+    <h2>2026/12/30</h2>
+    <ul>
+      <li>五個工具整合為同一個網站，同一分頁內切換。</li>
+      <li>深淺色與音效設定改為全站同步。</li>
+      <li>統一頂列排序與大小，目前使用的工具會常亮顯示。</li>
+      <li>新增首頁與更新日誌。</li>
+    </ul>
+  </section>
+  <nav aria-label="工具切換">
+    <a class="tool" href="../Nebulon-Suit-Armor/index.html" data-tool="Nebulon-Suit-Armor"><img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Nebulon-Suit-Armor/images/%E9%98%B2%E5%85%B7%E5%B1%AC%E6%80%A7%E8%AE%8A%E6%8F%9B%E7%9F%B3.webp" alt="">內布隆防具</a>
+    <a class="tool" href="../undead-dragon/index.html" data-tool="undead-dragon"><img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/undead-dragon/images/%E6%A0%B8%E5%BF%83%E5%82%99%E4%BB%BD%E6%A8%A1%E7%B5%84.png" alt="">死龍武器</a>
+    <a class="tool" href="../Artifact-Equipment-Effect-Transmute/index.html" data-tool="Artifact-Equipment-Effect-Transmute"><img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Artifact-Equipment-Effect-Transmute/images/%E8%AE%8A%E6%8F%9B%E7%9F%B3.png" alt="">迷鏡山谷</a>
+    <a class="tool" href="../Elsword_Strengthen/index.html" data-tool="Elsword_Strengthen"><img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/Elsword_Strengthen/images/%E7%A5%9E%E8%81%96%E5%AE%88%E8%AD%B7%E7%9F%B3.png" alt="">強化模擬</a>
+    <a class="tool" href="../ice-simulator/index.html" data-tool="ice-simulator"><img src="https://raw.githubusercontent.com/add1010751/elsword-tools/main/tools/ice-simulator/images/IceBurners/%E7%A7%98%E5%AE%B4%E5%81%87%E9%9D%A2.png" alt="">冰機模擬</a>
+  </nav>
+</main>
+<script src="../../shared/nav.js"></script>
+<script>
+  addEventListener('storage', e => {
+    if (e.key === 'theme') document.documentElement.dataset.theme = e.newValue || '';
+  });
+</script>
+</body>
+</html>
