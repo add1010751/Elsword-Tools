@@ -780,7 +780,7 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
         <div class="panel-header">
             <button type="button" class="item-image weapon-image-button" id="weaponImageButton" aria-label="點擊更換武器" title="點擊更換武器"></button>
             <div class="item-info">
-                <h2 id="weaponTitle">死龍遺言-滅世雙刀</h2>
+                <h2 id="weaponTitle">死龍遺言-滅世阿尼瑪和阿克西亞</h2>
                 <span>屬性變更模擬</span>
             </div>
         </div>
@@ -932,7 +932,7 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
       <button type="button" class="weapon-picker-close" id="weaponPickerClose">關閉</button>
     </div>
     <div class="weapon-picker-grid" id="weaponPickerGrid"></div>
-    <p class="weapon-picker-selected" id="weaponPickerSelected">目前武器：死龍遺言-滅世雙刀</p>
+    <p class="weapon-picker-selected" id="weaponPickerSelected">目前武器：死龍遺言-滅世阿尼瑪和阿克西亞</p>
     <p class="weapon-picker-hint">點擊任一圖片即可套用；按 Esc 或點擊空白處可關閉。</p>
   </div>
 </div>
@@ -1446,10 +1446,10 @@ initCalc();
         '死龍遺言-滅世迷鏡',
         '死龍遺言-滅世鐮刀',
         '死龍遺言-滅世冰斧',
-        '死龍遺言-滅世雙刀'
+        '死龍遺言-滅世阿尼瑪和阿克西亞'
     ];
 
-    let selectedIndex = 15; // 預設顯示為雙刀
+    let selectedIndex = 15; // 預設顯示為阿尼瑪和阿克西亞
     const positions = [];
     for (let row = 0; row < 4; row++) {
         for (let col = 0; col < 5; col++) {
@@ -1505,7 +1505,7 @@ initCalc();
         grid.appendChild(item);
     });
 
-    // 初始化套用預設武器（死龍遺言-滅世雙刀）
+    // 初始化套用預設武器（死龍遺言-滅世阿尼瑪和阿克西亞）
     applyWeapon(selectedIndex);
 
     function openPicker() {
