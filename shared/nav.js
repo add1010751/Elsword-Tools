@@ -22,3 +22,17 @@ window.addEventListener('storage', e => {
     if (btn && (btn.getAttribute('aria-pressed') === 'true') !== (e.newValue === '1')) btn.click();
   }
 });
+
+// 切換到別的頁面時，停止本頁仍在播放的音效/音樂
+const playing = new Set();
+const nativePlay = HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play = function () {
+  playing.add(this);
+  this.addEventListener('ended', () => playing.delete(this), { once: true });
+  return nativePlay.call(this);
+};
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || e.data !== 'stop-audio') return;
+  playing.forEach(a => a.pause());
+  playing.clear();
+});
