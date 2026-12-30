@@ -5,7 +5,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   if (window.parent !== window) parent.postMessage({ tool: a.dataset.tool }, location.origin);
   else { // 直接開啟子頁時
-    try { sessionStorage.setItem('tool', a.dataset.tool); } catch (err) {}
+    try { localStorage.setItem('tool', a.dataset.tool); } catch (err) {}
     location.href = '../../index.html';
   }
 });
