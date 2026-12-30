@@ -873,6 +873,7 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
 
     loadBanner(currentBanner).then(() => {
       switchBanner();
+      window.bannerReady = true;
     }).catch(err => alert("載入獎池失敗：" + err));
   }
 
@@ -1212,7 +1213,7 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
   // 重置所有狀態
   function resetAll() {
 	const ClickSOUNDS = "https://raw.githubusercontent.com/add1010751/elsword-tools/main/shared/audio/%E9%BB%9E%E6%93%8A.mp3";
-	if (!isMuted) new Audio(ClickSOUNDS).play().catch(() => {});
+	if (!isMuted && window.bannerReady) new Audio(ClickSOUNDS).play().catch(() => {});
     pity = 0; pityCount = 0; totalDraws = 0;
     recentSImages.length = 0; recentSNames.length = 0;
     for (const key in stats) stats[key] = 0;
