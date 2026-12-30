@@ -77,9 +77,9 @@ if (currentBtn) {
   });
   ok.addEventListener('click', () => {
     copyText(url).then(
-      () => { msg.textContent = '已複製網址'; },
-      () => { msg.textContent = '複製失敗，請手動複製：' + url; }
-    ).then(() => { ok.hidden = true; no.textContent = '關閉'; });
+      () => dialog.close(),
+      () => { msg.textContent = '複製失敗，請手動複製：' + url; ok.hidden = true; no.textContent = '關閉'; }
+    );
   });
   no.addEventListener('click', () => dialog.close());
 }
