@@ -28,6 +28,7 @@ function sync(f) {
 function show(tool) {
   const name = TOOLS.includes(tool) ? tool : TOOLS[0];
   try { sessionStorage.setItem('tool', name); } catch (e) {}
+  if (current !== name) frames[current]?.contentWindow.postMessage('stop-audio', location.origin);
   current = name;
   let f = frames[name];
   if (!f) {
